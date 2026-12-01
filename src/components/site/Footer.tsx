@@ -40,7 +40,7 @@ export function Footer() {
             </nav>
           ))}
         </div>
-        <a href="#top" className={styles.wordmark} aria-label={`${site.name}, back to top`}>
+        <a href="/#top" className={styles.wordmark} aria-label={`${site.name}, back to top`}>
           <FitText className="display">{footer.wordmark}</FitText>
         </a>
       </div>

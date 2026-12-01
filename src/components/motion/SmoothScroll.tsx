@@ -27,16 +27,19 @@ export function SmoothScroll({ children }: { children: ReactNode }) {
   useEffect(() => {
     // Tells the pre-paint failsafe that scripts are running
     document.documentElement.dataset.ready = "";
+    // Same-page links (#id, /#id, or this page's own path) scroll smoothly instead of jumping
     const onClick = (e: MouseEvent) => {
       if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-      const a = (e.target as Element).closest?.("a[href^='#']") as HTMLAnchorElement | null;
-      if (!a) return;
-      const id = decodeURIComponent(a.getAttribute("href")!.slice(1));
+      const a = (e.target as Element).closest?.("a[href]") as HTMLAnchorElement | null;
+      if (!a || a.target === "_blank") return;
+      const url = new URL(a.href, location.href);
+      if (url.origin !== location.origin || url.pathname !== location.pathname || !url.hash) return;
+      const id = decodeURIComponent(url.hash.slice(1));
       const el = id && id !== "top" ? document.getElementById(id) : null;
-      if (!el && id && id !== "top") return;
+      if (!el && id !== "top") return;
       e.preventDefault();
       scrollToTarget(el ?? 0, el ? -64 : 0);
-      history.replaceState(null, "", id ? `#${id}` : location.pathname);
+      history.replaceState(null, "", id === "top" ? location.pathname : `#${id}`);
     };
     document.addEventListener("click", onClick);
 

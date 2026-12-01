@@ -122,7 +122,7 @@ export function Header() {
   return (
     <header className={styles.header}>
       <div className={styles.bar}>
-        <a href="#top" className={styles.logo} aria-label={header.homeLabel} data-compact={compact || undefined}>
+        <a href="/#top" className={styles.logo} aria-label={header.homeLabel} data-compact={compact || undefined}>
           <span className={`display ${styles.word}`}>{site.shortName}</span>
           <Drop className={styles.mark} />
         </a>

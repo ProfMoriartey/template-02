@@ -15,3 +15,4 @@
   object-fit: cover;
   display: block;
 }
+.bare { background: none; overflow: visible; }

@@ -1,0 +1,42 @@
+.section { padding-block: 24px; }
+.panel { border-radius: 24px; background: var(--surface); padding: clamp(20px, 3vw, 36px); }
+.head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 12px 32px; }
+.title { margin: 0; display: grid; gap: 6px; font-size: 18px; }
+.kicker { font-size: 13px; color: var(--ink-soft); }
+.legend { margin: 0; display: inline-flex; align-items: center; gap: 10px; font-size: 13px; color: var(--ink-muted); }
+.legendLine { width: 20px; height: 2px; border-radius: 2px; background: var(--ink); }
+
+.plot { position: relative; margin-top: 24px; border-radius: 16px; background: var(--ground); }
+.svg { display: block; width: 100%; height: auto; overflow: visible; touch-action: pan-y; }
+.grid { stroke: var(--line); stroke-width: 1.5; }
+.axis { fill: var(--ink-soft); font-size: 15px; font-family: var(--font-dm-mono), monospace; }
+.line { fill: none; stroke: var(--ink); stroke-width: 4; stroke-linecap: round; }
+.guide { stroke: var(--ink-soft); stroke-width: 1.5; stroke-dasharray: 3 6; }
+.dot { fill: var(--ground); stroke: var(--ink); stroke-width: 3; }
+.dotActive { fill: var(--ink); stroke: var(--ground); stroke-width: 4; }
+
+.tip {
+  position: absolute;
+  transform: translate(-50%, calc(-100% - 16px));
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 7rem;
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: var(--ink);
+  color: var(--ground);
+  white-space: nowrap;
+  pointer-events: none;
+}
+.tipLabel { font-size: 12px; opacity: 0.7; }
+.tipValue { font-size: 18px; }
+
+.caption { margin: 16px 0 0; font-size: 13px; color: var(--ink-soft); }
+
+@media (max-width: 767px) {
+  .axis { font-size: 40px; }
+  .line { stroke-width: 6; }
+  .tip { min-width: 5.5rem; padding: 8px 12px; }
+  .tipValue { font-size: 16px; }
+}

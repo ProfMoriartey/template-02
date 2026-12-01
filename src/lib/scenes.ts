@@ -309,8 +309,10 @@ export function drawScene(canvas: HTMLCanvasElement, media: SceneMedia, w: numbe
   canvas.height = h;
   const c = canvas.getContext("2d");
   if (!c) return;
-  const r = rng(hashString(media.alt));
-  const back = cssColor(`--scene-${media.backdrop}`);
+  const r = rng(hashString(media.label + media.shape + media.finish));
+  // Without a backdrop (on a stage), the bounce light takes the stage's colour
+  const bare = media.backdrop === "none";
+  const back = bare ? cssColor("--serum-2") : cssColor(`--scene-${media.backdrop}`);
   const m = material(media.finish);
   const capMat: Material = { base: cssColor("--finish-cap"), gloss: 30, spec: 0.5, glass: false };
   const paper = cssColor("--finish-milk");
@@ -320,12 +322,25 @@ export function drawScene(canvas: HTMLCanvasElement, media: SceneMedia, w: numbe
   const W = w;
   const H = h;
   const horizon = H * (0.5 + r() * 0.04);
-  backdrop(c, W, H, back, horizon);
+  if (!bare) backdrop(c, W, H, back, horizon);
 
   // Object scale and placement: a little left of centre, so the cast shadow has room on the right
-  const s = H * 0.84;
-  const cx = W * (0.44 + r() * 0.05);
+  // Fit the height, and also the width, so wide shapes stay inside portrait crops
+  const widest = { dropper: 0.42, pump: 0.5, jar: 0.8, tube: 0.44, spray: 0.36 }[media.shape];
+  const s = Math.min(H * 0.84, (W * 0.66) / widest);
+  const cx = W * (bare ? 0.5 : 0.44 + r() * 0.05);
   const base = H * 0.9;
+
+  // Close-ups: scale the whole picture about the label
+  const zoom = media.zoom ?? 1;
+  c.save();
+  if (zoom !== 1) {
+    const fy = base - s * 0.3;
+    c.translate(cx, fy);
+    c.scale(zoom, zoom);
+    c.translate(-cx, -fy);
+    if (!bare) backdrop(c, W, H, back, horizon);
+  }
   const ry = s * 0.035;
   const bounce = mix(back, WHITE, 0.2);
 
@@ -375,11 +390,12 @@ export function drawScene(canvas: HTMLCanvasElement, media: SceneMedia, w: numbe
     c.fill();
     c.restore();
   } else if (media.shape === "jar") {
-    const b: Box = { cx, w: 0.78 * s, top: base - 0.3 * s, bottom: base };
-    fillBody(c, b, m, bounce, 0.04 * s, ry * 2, 1);
-    label(c, { ...b, top: b.top - 0.04 * s }, media.label, paper, ink, bounce, fonts, m.glass);
+    const b: Box = { cx, w: 0.78 * s, top: base - 0.34 * s, bottom: base };
+    fillBody(c, b, m, bounce, 0.03 * s, ry * 2, 1);
+    label(c, { ...b, top: b.top - 0.02 * s }, media.label, paper, ink, bounce, fonts, m.glass);
+    // Lid sits on top of the body; its lower edge just overlaps the jar's rim
     const lid: Material = { ...m, glass: false, gloss: 26, spec: 0.5, base: mix(m.base, capMat.base, m.glass ? 0.85 : 0.2) };
-    part(c, cx, 0.8 * s, b.top - 0.15 * s, 0.17 * s, lid, bounce, ry * 2.4);
+    part(c, cx, 0.8 * s, b.top - 0.14 * s, 0.14 * s, lid, bounce, ry * 1.6);
   } else if (media.shape === "tube") {
     // Stands on its cap. Body widens upwards to a flat crimped seal.
     const capH = 0.14 * s;
@@ -424,5 +440,6 @@ export function drawScene(canvas: HTMLCanvasElement, media: SceneMedia, w: numbe
     c.fill();
   }
 
-  grain(c, W, H);
+  c.restore();
+  if (!bare) grain(c, W, H);
 }

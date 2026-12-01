@@ -12,7 +12,7 @@ type SceneMedia = Extract<Media, { type: "scene" }>;
 /** Drawn scenes are cached per size and theme, so the 28 wheel cards draw each product once. */
 const cache = new Map<string, HTMLCanvasElement>();
 function cached(media: SceneMedia, w: number, h: number) {
-  const key = `${media.shape}|${media.finish}|${media.backdrop}|${media.label}|${media.alt}|${w}x${h}|${currentTheme()}`;
+  const key = `${media.shape}|${media.finish}|${media.backdrop}|${media.label}|${media.zoom ?? 1}|${w}x${h}|${currentTheme()}`;
   let c = cache.get(key);
   if (!c) {
     c = document.createElement("canvas");
@@ -33,12 +33,15 @@ export function Photo({
   sizes = "50vw",
   priority = false,
   className = "",
+  bare = false,
 }: {
   media: Media;
   ratio?: string;
   sizes?: string;
   priority?: boolean;
   className?: string;
+  /** No placeholder colour behind it (for drawings without a backdrop) */
+  bare?: boolean;
 }) {
   const canvas = useRef<HTMLCanvasElement>(null);
 
@@ -88,7 +91,7 @@ export function Photo({
   }, [media]);
 
   return (
-    <div className={`${styles.photo} ${className}`} style={{ aspectRatio: ratio }}>
+    <div className={`${styles.photo} ${bare ? styles.bare : ""} ${className}`} style={{ aspectRatio: ratio }}>
       {media.type === "image" ? (
         <Image src={media.src} alt={media.alt} fill sizes={sizes} priority={priority} className={styles.img} />
       ) : (
