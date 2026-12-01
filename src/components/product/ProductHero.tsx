@@ -38,8 +38,14 @@ export function ProductHero({ product }: { product: Product }) {
                 {product.price}
               </li>
             </ul>
-            <a href={site.productPage.add.href} className={styles.metaBtn}>
-              {site.productPage.add.label}
+            <a
+              href={product.shopUrl}
+              target="_blank"
+              rel="noopener"
+              className={styles.metaBtn}
+              aria-label={`${site.productPage.shopLabel}: ${product.name} (${site.productPage.newTab})`}
+            >
+              {site.productPage.shopLabel}
               <ArrowUpRight />
             </a>
           </div>

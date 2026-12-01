@@ -2,14 +2,30 @@
 
 import { useEffect, useState } from "react";
 import type { Link } from "@/content/site";
+import { ArrowUpRight } from "@/components/ui/Icons";
 import styles from "./Product.module.css";
 
 /**
- * A small bar fixed to the bottom of the screen with the product name, price and the main button.
+ * A small bar fixed to the bottom of the screen with the product name, price and the shop button.
  * It slides in once the hero has left the screen and out again when the closing call to action arrives,
  * and stays out over the footer.
  */
-export function FloatingPill({ name, price, link, heroId, endId }: { name: string; price: string; link: Link; heroId: string; endId: string }) {
+export function FloatingPill({
+  name,
+  price,
+  link,
+  newTabLabel,
+  heroId,
+  endId,
+}: {
+  name: string;
+  price: string;
+  link: Link;
+  /** Read out after the label when the link opens a new tab */
+  newTabLabel: string;
+  heroId: string;
+  endId: string;
+}) {
   const [pastHero, setPastHero] = useState(false);
   const [atEnd, setAtEnd] = useState(false);
 
@@ -33,8 +49,13 @@ export function FloatingPill({ name, price, link, heroId, endId }: { name: strin
       <nav aria-label={name} inert={!show} className={styles.floatingBar}>
         <span className={styles.floatingName}>{name}</span>
         <span className={`tnum ${styles.floatingPrice}`}>{price}</span>
-        <a href={link.href} className={styles.floatingBtn}>
+        <a
+          href={link.href}
+          className={styles.floatingBtn}
+          {...(link.href.startsWith("http") ? { target: "_blank", rel: "noopener", "aria-label": `${link.label}: ${name} (${newTabLabel})` } : {})}
+        >
           {link.label}
+          <ArrowUpRight />
         </a>
       </nav>
     </div>

@@ -5,7 +5,9 @@ The demo content is a fictional brand, **VidaKai Skincare**, a Porto lab that ma
 
 The top of the page is one sticky screen that tells four short chapters as you scroll: a headline over a slowly turning wheel of products, a statement revealed letter by letter, a slot of words that rolls past, and a review rotator. Below it are a stockist marquee, a three-step method, counting results, a call to action on a live WebGL "serum" background, and a footer with the brand name set edge to edge.
 
-Every card on the wheel opens a product page (`/products/<slug>`): the product drawn large on its own serum shader, the promise, three counting figures, the panel test result as an animated chart, the full ingredient list with every percentage, a gallery with a lightbox, how to use it, a "pairs well with" slider and a floating bar with the price and button.
+Every card on the wheel opens a product page (`/products/<slug>`): the product drawn large on its own serum shader, the promise, three counting figures, the panel test result as an animated chart, the full ingredient list with every percentage, a gallery with a lightbox, how to use it, a "pairs well with" slider and a floating bar with the price and a "View in shop" button.
+
+The site introduces the range; it does not sell. Every "View in shop" button opens that product in the brand's own online shop, in a new tab.
 
 ## Stack
 
@@ -37,6 +39,7 @@ npm run lint
 | All copy, numbers, links, contact details, products, reviews, stockists, image slots | `src/content/site.ts` |
 | Products: name, price, size, promise, test result, pairings | `site.products = [product({ … })]` at the bottom of `site.ts` |
 | Base formulas (supporting ingredients and how-to-use per product type) | `BASES` in `site.ts` |
+| Online shop address (product links are `<url>/products/<slug>`) | `site.shop.url`, or `shopUrl` on one product |
 | Product page labels | `site.productPage` |
 | Colours (light and night mode), shader colours, placeholder colours, easing | `:root` and `:root[data-theme="dark"]` in `src/app/globals.css` |
 | Fonts | `src/app/layout.tsx` |
@@ -93,7 +96,7 @@ Each product is one `product({ … })` call in `site.ts`. You give it the name, 
 
 | Part | File | What it does |
 | --- | --- | --- |
-| Hero | `ProductHero.tsx` | Name, intro and a meta pill (category / size / skin / price + button) fade up 0.1 s apart. Below, a 21:9 stage (about 4:3.4 on phones) with the serum shader, the product drawn without a backdrop at 96% of the stage height, breathing slowly (up 1.5% and 4% larger over 6 s), and its companion at about half size, lower right. |
+| Hero | `ProductHero.tsx` | Name, intro and a meta pill (category / size / skin / price + "View in shop", which opens the shop in a new tab) fade up 0.1 s apart. Below, a 21:9 stage (about 4:3.4 on phones) with the serum shader, the product drawn without a backdrop at 96% of the stage height, breathing slowly (up 1.5% and 4% larger over 6 s), and its companion at about half size, lower right. |
 | Brief | `ProductBrief.tsx` | Small label on the left, the promise as a big heading on the right, then the story. |
 | Figures | `ProductFigures.tsx` | Three cards. Each rises 12 px and its number counts up over 1.1 s. |
 | Result chart | `ResultChart.tsx` | See below. |
@@ -101,7 +104,7 @@ Each product is one `product({ … })` call in `site.ts`. You give it the name, 
 | Gallery | `ProductGallery.tsx` | Up to 8 tiles, 4 across (2 on phones). Opens a lightbox with a counter, previous / next, ← → and Esc. Page scroll pauses while it is open, and focus moves to the close button and back to the tile afterwards. |
 | How to use | `HowToUse.tsx` | Three columns under hairlines that draw themselves. |
 | Pairs well with | `PairsSlider.tsx` | Native scroll-snap row lined up with the page column. With a mouse it drags (starts after 5 px, snaps to the nearest card, and the click that ends a drag does not open a card). Arrow buttons move one card and grey out at the ends. Pictures grow 2% on hover over 700 ms. |
-| Floating bar | `FloatingPill.tsx` | Name, price and button, fixed 20 px from the bottom. Slides in (12 px, 300 ms) once the hero has scrolled away; slides out at the call to action and stays out over the footer. |
+| Floating bar | `FloatingPill.tsx` | Name, price and the "View in shop" button, fixed 20 px from the bottom. Slides in (12 px, 300 ms) once the hero has scrolled away; slides out at the call to action and stays out over the footer. |
 
 **The chart** is drawn by hand in SVG, 1000 units wide (360 tall, or 720 when the box is narrower than ~550 px so labels stay readable).
 

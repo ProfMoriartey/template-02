@@ -295,6 +295,7 @@
 .floatingBtn {
   display: inline-flex;
   align-items: center;
+  gap: 8px;
   height: 36px;
   padding: 0 16px;
   border-radius: 999px;

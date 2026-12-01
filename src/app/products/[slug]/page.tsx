@@ -54,7 +54,14 @@ async function ProductContent({ params }: { params: PageProps<"/products/[slug]"
       <HowToUse product={product} />
       <PairsSlider products={pairs} />
       <FinalCta />
-      <FloatingPill name={product.name} price={product.price} link={site.productPage.add} heroId="product-hero" endId="contact" />
+      <FloatingPill
+        name={product.name}
+        price={product.price}
+        link={{ label: site.productPage.shopLabel, href: product.shopUrl }}
+        newTabLabel={site.productPage.newTab}
+        heroId="product-hero"
+        endId="contact"
+      />
     </main>
   );
 }

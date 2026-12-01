@@ -63,6 +63,8 @@ export type Product = {
   gallery: Media[];
   /** Slugs of products shown in "Pairs well with". The first also stands beside it in the hero. */
   pairs: string[];
+  /** This product's page in the online shop */
+  shopUrl: string;
 };
 
 export type Stat = { prefix?: string; value: number; suffix?: string; label: string; href?: string };
@@ -76,6 +78,11 @@ export const site = {
   email: "hello@vidakai.example",
   phone: "+351 220 000 000",
   address: ["Rua das Flores 112", "4050-265 Porto, Portugal"],
+  /**
+   * The brand's separate online shop. This site only introduces the range; every product page links
+   * to its page in the shop at `${url}/products/<slug>` (override one with `shopUrl` in product()).
+   */
+  shop: { url: "https://shop.vidakai.example" },
   /** Shown in the header clock. Any IANA time zone. */
   city: "Porto",
   timeZone: "Europe/Lisbon",
@@ -207,7 +214,10 @@ export const site = {
 
   /** Labels on every product page */
   productPage: {
-    add: { label: "Add to my routine", href: "/#contact" } as Link,
+    /** The product page's main button. It opens the product in the shop, in a new tab. */
+    shopLabel: "View in shop",
+    /** Read out after the button label for screen readers */
+    newTab: "opens in a new tab",
     briefLabel: "What it does",
     figuresLabel: "The numbers",
     figures: { ingredients: "ingredients, water included", panel: "people on the test panel" },
@@ -478,6 +488,8 @@ type Spec = {
   story: string;
   result: Omit<Result, "labels" | "caption" | "unit"> & { labels?: string[]; unit?: string; caption?: string };
   pairs: string[];
+  /** Leave out to use site.shop.url + /products/<slug> */
+  shopUrl?: string;
 };
 
 const ALT_BACKDROP: Record<SceneBackdrop, SceneBackdrop> = { lilac: "aqua", aqua: "apricot", apricot: "lilac", milk: "lilac" };
@@ -514,6 +526,7 @@ function product(p: Spec): Product {
       { ...media, backdrop: alt, zoom: 1.3, alt: `${what}, closer, on a ${alt} backdrop` },
     ],
     pairs: p.pairs,
+    shopUrl: p.shopUrl ?? `${site.shop.url}/products/${p.slug}`,
   };
 }
 
