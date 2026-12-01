@@ -1,0 +1,61 @@
+"use client";
+
+import Lenis from "lenis";
+import { useEffect, type ReactNode } from "react";
+import { gsap, prefersReducedMotion, ScrollTrigger } from "@/lib/gsap";
+
+let current: Lenis | null = null;
+
+/** The active smooth-scroll instance, or null (reduced motion, or not mounted yet). */
+export const getLenis = () => current;
+
+/** Scrolls to a y position or an element, smoothly when Lenis runs. */
+export function scrollToTarget(target: number | HTMLElement, offset = 0) {
+  if (current) {
+    current.scrollTo(target, { offset });
+    return;
+  }
+  const y = typeof target === "number" ? target : target.getBoundingClientRect().top + window.scrollY;
+  window.scrollTo({ top: y + offset, behavior: prefersReducedMotion() ? "auto" : "smooth" });
+}
+
+/**
+ * Lenis smooth scrolling on GSAP's ticker, plus smooth in-page #links.
+ * lerp 0.085: each frame closes 8.5% of the gap to the target scroll position (at 60 fps).
+ */
+export function SmoothScroll({ children }: { children: ReactNode }) {
+  useEffect(() => {
+    // Tells the pre-paint failsafe that scripts are running
+    document.documentElement.dataset.ready = "";
+    const onClick = (e: MouseEvent) => {
+      if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      const a = (e.target as Element).closest?.("a[href^='#']") as HTMLAnchorElement | null;
+      if (!a) return;
+      const id = decodeURIComponent(a.getAttribute("href")!.slice(1));
+      const el = id && id !== "top" ? document.getElementById(id) : null;
+      if (!el && id && id !== "top") return;
+      e.preventDefault();
+      scrollToTarget(el ?? 0, el ? -64 : 0);
+      history.replaceState(null, "", id ? `#${id}` : location.pathname);
+    };
+    document.addEventListener("click", onClick);
+
+    if (prefersReducedMotion()) return () => document.removeEventListener("click", onClick);
+
+    const instance = new Lenis({ lerp: 0.085, anchors: false, allowNestedScroll: true, autoRaf: false });
+    instance.on("scroll", ScrollTrigger.update);
+    const tick = (time: number) => instance.raf(time * 1000);
+    gsap.ticker.add(tick);
+    gsap.ticker.lagSmoothing(0);
+    current = instance;
+
+    return () => {
+      document.removeEventListener("click", onClick);
+      gsap.ticker.remove(tick);
+      instance.destroy();
+      if (current === instance) current = null;
+    };
+  }, []);
+
+  return <>{children}</>;
+}

@@ -1,0 +1,30 @@
+.pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  height: 48px;
+  padding: 0 24px;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--ground);
+  font-size: 15px;
+  white-space: nowrap;
+  transition: opacity 0.15s var(--ease-out), transform 0.15s var(--ease-out);
+}
+.pill:hover { opacity: 0.85; }
+.pill:active { transform: scale(0.97); }
+.pillSm { height: 40px; padding: 0 16px; font-size: 14px; }
+
+.arrow { transition: transform 0.2s var(--ease-out); flex: none; }
+.pill:hover .arrow,
+.arrowLink:hover .arrow { transform: translate(2px, -2px); }
+
+.arrowLink {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 16px;
+  text-underline-offset: 4px;
+  text-decoration-thickness: 1px;
+}
+.arrowLink:hover span { text-decoration: underline; }
